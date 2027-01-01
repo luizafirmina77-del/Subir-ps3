@@ -1,4 +1,4 @@
-name: Build PS3 PKG (So Pra Cima)
+lname: Build PS3 PKG (So Pra Cima)
 
 on:
   push:
@@ -9,16 +9,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: ps3dev/ps3dev:latest
+      image: ghcr.io/02900/ps3-toolchain-tiny3d:latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Build EBOOT and PKG
         run: |
-          export PS3DEV=/usr/local/ps3dev
+          RULES=$(find / -name ppu_rules -path "*ps3dev*" 2>/dev/null | head -1)
+          echo "ppu_rules: $RULES"
+          export PS3DEV=$(dirname "$RULES")
           export PSL1GHT=$PS3DEV
           export PATH=$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin:$PS3DEV/spu/bin
+          echo "PS3DEV=$PS3DEV"
+          ls $PS3DEV
           make clean
           make
           make pkg
