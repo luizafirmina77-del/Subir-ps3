@@ -14,7 +14,7 @@ TITLE		:= So Pra Cima
 APPID		:= SOPRACIMA
 CONTENTID	:= UP0001-$(APPID)_00-0000000000000000
 
-CFLAGS		:= -O2 -Wall -mcpu=cell
+CFLAGS		+= -O2 -Wall -mcpu=cell -I$(PSL1GHT)/ppu/include
 CXXFLAGS	:= $(CFLAGS)
 LDFLAGS		:=
 LIBS		:= -ltiny3d -lgcm_sys -lrsx -lsysutil -lio -lm
