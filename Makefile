@@ -11,7 +11,7 @@ BUILD		:= build
 SOURCES		:= source
 
 TITLE		:= So Pra Cima
-APPID		:= SOPRACIMA
+APPID		:= SOPR00001
 CONTENTID	:= UP0001-$(APPID)_00-0000000000000000
 
 CFLAGS		+= -O2 -Wall -mcpu=cell -I$(PSL1GHT)/ppu/include -I$(PSL1GHT)/portlibs/ppu/include
