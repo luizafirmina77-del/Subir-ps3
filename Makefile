@@ -14,9 +14,9 @@ TITLE		:= So Pra Cima
 APPID		:= SOPRACIMA
 CONTENTID	:= UP0001-$(APPID)_00-0000000000000000
 
-CFLAGS		+= -O2 -Wall -mcpu=cell -I$(PSL1GHT)/ppu/include -I$(PSL1GHT)/ppu/include/tiny3d
+CFLAGS		+= -O2 -Wall -mcpu=cell -I$(PSL1GHT)/ppu/include -I$(PSL1GHT)/portlibs/ppu/include
 CXXFLAGS	:= $(CFLAGS)
-LDFLAGS		:=
+LDFLAGS		+= -L$(PSL1GHT)/portlibs/ppu/lib
 LIBS		:= -ltiny3d -lgcm_sys -lrsx -lsysutil -lio -lm
 
 CFILES		:= $(foreach dir,$(SOURCES),$(wildcard $(dir)/*.c))
