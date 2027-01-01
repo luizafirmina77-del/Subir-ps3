@@ -36,6 +36,7 @@ static float treeX[50], treeZ[50], treeH[50];
 static float bldX[32], bldZ[32], bldW[32], bldH[32], bldA[32];
 static u32 bldCol[32];
 static float starX[300], starY[300], starZ[300];
+static MATRIX gView;
 
 static unsigned int seed = 7;
 static float rnd(void) {
@@ -68,11 +69,34 @@ static u32 lerp_color(u32 c1, u32 c2, float t) {
     return (r << 24) | (g << 16) | (b << 8) | 0xFF;
 }
 
+static MATRIX make_look_at(float ex, float ey, float ez, float ax, float ay, float az) {
+    float fx = ax - ex, fy = ay - ey, fz = az - ez;
+    float fl = sqrtf(fx * fx + fy * fy + fz * fz);
+    if (fl < 1e-6f) fl = 1.0f;
+    fx /= fl; fy /= fl; fz /= fl;
+
+    float sx = -fz, sy = 0.0f, sz = fx;
+    float sl = sqrtf(sx * sx + sz * sz);
+    if (sl < 1e-6f) { sx = 1.0f; sz = 0.0f; sl = 1.0f; }
+    sx /= sl; sz /= sl;
+
+    float ux = sy * fz - sz * fy;
+    float uy = sz * fx - sx * fz;
+    float uz = sx * fy - sy * fx;
+
+    MATRIX m = MatrixIdentity();
+    m.data[0][0] = sx;  m.data[1][0] = sy;  m.data[2][0] = sz;  m.data[3][0] = -(sx * ex + sy * ey + sz * ez);
+    m.data[0][1] = ux;  m.data[1][1] = uy;  m.data[2][1] = uz;  m.data[3][1] = -(ux * ex + uy * ey + uz * ez);
+    m.data[0][2] = -fx; m.data[1][2] = -fy; m.data[2][2] = -fz; m.data[3][2] =  (fx * ex + fy * ey + fz * ez);
+    return m;
+}
+
 static void draw_box(float cx, float cy, float cz, float hw, float hh, float hl, float ry, u32 col, u32 topCol) {
     MATRIX mRot = MatrixRotationY(ry);
     MATRIX mTrans = MatrixTranslation(cx, cy, cz);
-    MATRIX mWorld = MatrixMultiply(mRot, mTrans);
-    tiny3d_SetMatrixModelView(&mWorld);
+    MATRIX mModel = MatrixMultiply(mRot, mTrans);
+    MATRIX mFinal = MatrixMultiply(mModel, gView);
+    tiny3d_SetMatrixModelView(&mFinal);
 
     u32 cFront = shade_color(col, 0.90f);
     u32 cBack  = shade_color(col, 0.72f);
@@ -119,6 +143,7 @@ static void draw_box(float cx, float cy, float cz, float hw, float hh, float hl,
 
     tiny3d_End();
 }
+
 static void init_world(void) {
     const u32 cores[8] = {
         0xe63946ff, 0x3a86ffff, 0xffb703ff, 0x2dc653ff,
@@ -415,11 +440,7 @@ int main(void) {
         float camZ = targetZ + cosf(yaw) * cosf(pitch) * 6.8f;
         if (camY < 0.35f) camY = 0.35f;
 
-        VECTOR eye = {camX, camY, camZ, 0.0f};
-        VECTOR at  = {targetX, targetY, targetZ, 0.0f};
-        VECTOR up  = {0.0f, 1.0f, 0.0f, 0.0f};
-        MATRIX view = MatrixLookAt(eye, at, up);
-        tiny3d_SetMatrixView(&view);
+        gView = make_look_at(camX, camY, camZ, targetX, targetY, targetZ);
 
         if (py < 95.0f) {
             draw_box(0.0f, -0.5f, 0.0f, 180.0f, 0.5f, 180.0f, 0.0f, 0x4b8b3bff, 0x5a9e4bff);
