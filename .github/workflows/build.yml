@@ -7,18 +7,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          echo "=== ppu_rules ==="
-          find / -name ppu_rules 2>/dev/null
-          echo "=== tiny3d.h ==="
-          find / -name "tiny3d*" 2>/dev/null
-          echo "=== fim ==="
           RULES=$(find / -name ppu_rules 2>/dev/null | head -1)
           export PS3DEV=$(dirname "$RULES")
           export PSL1GHT=$PS3DEV
           export PATH=$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin:$PS3DEV/spu/bin
           make clean
           make
-          make pkg
+          make SoPraCima.pkg
       - uses: actions/upload-artifact@v4
         with:
           name: SoPraCima-PS3-PKG
